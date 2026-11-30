@@ -99,14 +99,27 @@ body::after {
 
 .hero-title {
   margin: 0;
+  max-width: 100%;
+  padding: 0.25em 0.4em;
   font-family: 'Press Start 2P', cursive;
-  font-size: clamp(2.4rem, 8vw, 5.2rem);
-  letter-spacing: 0.12em;
+  font-size: clamp(1.35rem, 4.6vw, 3.4rem);
+  line-height: 1.35;
+  letter-spacing: 0.1em;
   color: #ffffff;
+  overflow-wrap: break-word;
   text-shadow:
-    -3px 0 rgba(255, 0, 90, 0.65),
-    3px 0 rgba(0, 240, 255, 0.65),
-    0 0 30px rgba(255, 255, 255, 0.2);
+    -3px 0 rgba(255, 0, 90, 0.7),
+    3px 0 rgba(0, 240, 255, 0.7),
+    0 0 28px rgba(255, 255, 255, 0.22);
+}
+
+.hero-subtitle {
+  margin: -0.5rem 0 0;
+  font-family: 'Press Start 2P', cursive;
+  font-size: clamp(0.65rem, 1.5vw, 0.9rem);
+  letter-spacing: 0.16em;
+  color: #00f0ff;
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
 }
 
 .hero-quote {

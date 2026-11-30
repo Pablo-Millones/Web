@@ -28,12 +28,12 @@ void main() {
   p.x *= resolution.x / resolution.y;
   float l = length(p);
 
-  float dist = smoothstep(0., 1., pow(l, 2.) * .25);
-  uv = zoom(uv, 0.55 + dist);
+  float dist = smoothstep(0., 1., pow(l, 2.) * .08);
+  uv = zoom(uv, 0.96 + dist);
 
   float a = atan(p.y, p.x);
   float rd = rand(vec3(a, time, 0));
-  uv = (uv - .5) * (1.0 + rd * pow(l * 0.7, 3.) * 0.25) + .5;
+  uv = (uv - .5) * (1.0 + rd * pow(l * 0.6, 3.) * 0.08) + .5;
 
   vec2 uvr = uv;
   vec2 uvg = uv;
@@ -97,7 +97,26 @@ void main() {
 }
 `;
 
-// VFX-JS sobre imágenes abstractas del hero
+const textShader = `
+precision highp float;
+uniform sampler2D src;
+uniform vec2 offset;
+uniform vec2 resolution;
+uniform float time;
+out vec4 outColor;
+
+void main() {
+  vec2 uv = (gl_FragCoord.xy - offset) / resolution;
+  float jitter = sin(uv.y * 24.0 + time * 8.0) * 0.0018;
+  vec4 cr = texture(src, vec2(uv.x + 0.003 + jitter, uv.y));
+  vec4 cg = texture(src, vec2(uv.x, uv.y));
+  vec4 cb = texture(src, vec2(uv.x - 0.003 - jitter, uv.y));
+  float alpha = max(cg.a, max(cr.a, cb.a));
+  outColor = vec4(cr.r, cg.g, cb.b, alpha);
+}
+`;
+
+// VFX-JS sobre imágenes abstractas y texto principal sin recorte
 const vfx = new VFX({
   scrollPadding: false,
   postEffect: { shader },
@@ -111,6 +130,12 @@ window.addEventListener("load", () => {
       shader: shader2,
       uniforms: { id: i++ },
       zIndex: 0,
+    });
+  }
+  for (const el of document.querySelectorAll(".vfx-text")) {
+    vfx.add(el, {
+      shader: textShader,
+      zIndex: 1,
     });
   }
 });
