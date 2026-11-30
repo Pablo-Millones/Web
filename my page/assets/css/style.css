@@ -370,10 +370,6 @@ body::after {
   color: #a1a1aa;
 }
 
-.sub-header {
-  margin-top: 1.5rem;
-}
-
 .exhibition-grid {
   display: grid;
   gap: 1.25rem;
@@ -381,10 +377,6 @@ body::after {
 
 .concept-grid {
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-
-.abstract-grid {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
 
 .art-frame {
@@ -435,7 +427,7 @@ body::after {
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 9998;
+  z-index: 100000;
   background: rgba(4, 4, 7, 0.94);
   backdrop-filter: blur(12px);
   display: none;

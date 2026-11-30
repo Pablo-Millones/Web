@@ -407,12 +407,14 @@ function openLightbox(index) {
   if (lbCaption) lbCaption.textContent = frame.dataset.caption || "";
   lightbox.classList.add("open");
   lightbox.setAttribute("aria-hidden", "false");
+  if (vfx?.canvas) vfx.canvas.style.visibility = "hidden";
 }
 
 function closeLightbox() {
   if (!lightbox) return;
   lightbox.classList.remove("open");
   lightbox.setAttribute("aria-hidden", "true");
+  if (vfx?.canvas) vfx.canvas.style.visibility = "visible";
 }
 
 frames.forEach((frame, idx) => {
