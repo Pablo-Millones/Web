@@ -82,12 +82,12 @@ void main() {
   vec2 uvr = uv, uvg = uv, uvb = uv;
 
   float r = rand(vec2(floor(time * 36.), id));
-  if (r > 0.85) {
+  if (r > 0.86) {
     float y = sin(floor(uv.y / 0.07)) + sin(floor(uv.y / 0.003 + time));
     float f = rand(vec2(y, floor(time * 5.0) + id)) * 2. - 1.;
-    uvr.x += f * 0.06;
-    uvg.x += f * 0.12;
-    uvb.x += f * 0.18;
+    uvr.x += f * 0.05;
+    uvg.x += f * 0.1;
+    uvb.x += f * 0.15;
   }
 
   vec4 cr = readTex(uvr);
@@ -116,7 +116,6 @@ void main() {
 }
 `;
 
-// VFX-JS sobre imágenes abstractas y texto principal sin recorte
 const vfx = new VFX({
   scrollPadding: false,
   postEffect: { shader },
@@ -153,20 +152,20 @@ async function loadVisitCounter() {
     const data = await res.json();
     if (typeof data.value === "number") {
       el.textContent = data.value.toLocaleString("es-CL");
-      localStorage.setItem("hupax_visitas_cache", String(data.value));
+      localStorage.setItem("pablo_visitas_cache", String(data.value));
       return;
     }
     throw new Error("Formato inesperado");
   } catch (err) {
     console.warn("Error al consultar contador:", err);
-    const cached = localStorage.getItem("hupax_visitas_cache");
+    const cached = localStorage.getItem("pablo_visitas_cache");
     el.textContent = cached ? Number(cached).toLocaleString("es-CL") : "1";
   }
 }
 loadVisitCounter();
 
 // ==========================================
-// 2. Escenario 3D Three.js reactivo al audio
+// 2. Vacío 3D Three.js reactivo al audio
 // ==========================================
 let bassEnergy = 0;
 
@@ -183,7 +182,7 @@ function initThreeStage() {
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
   camera.position.z = 120;
 
-  const count = 900;
+  const count = 950;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
 
@@ -220,10 +219,10 @@ function initThreeStage() {
 
   function animate() {
     requestAnimationFrame(animate);
-    const boost = 1 + bassEnergy * 2.5;
+    const boost = 1 + bassEnergy * 2.8;
     points.rotation.y += 0.0009 * boost;
     points.rotation.x += 0.0004 * boost;
-    material.size = 1.5 + bassEnergy * 2.2;
+    material.size = 1.5 + bassEnergy * 2.4;
     renderer.render(scene, camera);
   }
   animate();
@@ -231,17 +230,16 @@ function initThreeStage() {
 initThreeStage();
 
 // ==========================================
-// 3. Reproductor inmersivo + Visualizador WebAudio
+// 3. Reproductor Totem + Halo Radial WebAudio
 // ==========================================
 const audio = document.getElementById("audio");
 const playBtn = document.getElementById("playBtn");
 const centerPlayBtn = document.getElementById("centerPlayBtn");
+const enterPortalBtn = document.getElementById("enterPortalBtn");
 const muteBtn = document.getElementById("muteBtn");
 const progress = document.getElementById("progress");
 const timeDisplay = document.getElementById("timeDisplay");
-const avStatus = document.getElementById("avStatus");
-const avDeck = document.getElementById("avDeck");
-const fullscreenBtn = document.getElementById("fullscreenBtn");
+const totemCover = document.querySelector(".totem-cover");
 const vizCanvas = document.getElementById("audioVisualizer");
 const vizCtx = vizCanvas ? vizCanvas.getContext("2d") : null;
 
@@ -272,24 +270,26 @@ function formatTime(sec) {
 
 function updatePlayState(isPlaying) {
   if (playBtn) playBtn.textContent = isPlaying ? "⏸" : "▶";
-  if (centerPlayBtn) centerPlayBtn.classList.toggle("hidden", isPlaying);
-  if (avStatus) {
-    avStatus.innerHTML = isPlaying
-      ? '<span class="rec-dot"></span> PLAYING // LIVE_VIZ'
-      : '<span class="rec-dot"></span> STANDBY';
-  }
+  if (centerPlayBtn) centerPlayBtn.textContent = isPlaying ? "⏸" : "▶";
+  if (totemCover) totemCover.classList.toggle("playing", isPlaying);
 }
 
-async function togglePlayback() {
+async function startPlayback() {
   if (!audio) return;
   initAudioAnalyser();
   if (audioCtx && audioCtx.state === "suspended") {
     await audioCtx.resume();
   }
-
   if (audio.paused) {
     await audio.play();
     updatePlayState(true);
+  }
+}
+
+async function togglePlayback() {
+  if (!audio) return;
+  if (audio.paused) {
+    await startPlayback();
   } else {
     audio.pause();
     updatePlayState(false);
@@ -298,6 +298,15 @@ async function togglePlayback() {
 
 playBtn?.addEventListener("click", togglePlayback);
 centerPlayBtn?.addEventListener("click", togglePlayback);
+
+enterPortalBtn?.addEventListener("click", async () => {
+  document.getElementById("la-cancion")?.scrollIntoView({ behavior: "smooth" });
+  try {
+    await startPlayback();
+  } catch {
+    // El usuario puede pulsar play manualmente si el navegador bloquea autoplay
+  }
+});
 
 muteBtn?.addEventListener("click", () => {
   if (!audio) return;
@@ -329,18 +338,20 @@ progress?.addEventListener("input", () => {
   audio.currentTime = (progress.value / 100) * audio.duration;
 });
 
-function drawVisualizer() {
-  requestAnimationFrame(drawVisualizer);
+function drawRadialVisualizer() {
+  requestAnimationFrame(drawRadialVisualizer);
   if (!vizCanvas || !vizCtx) return;
 
-  const width = vizCanvas.clientWidth;
-  const height = vizCanvas.clientHeight;
-  if (vizCanvas.width !== width || vizCanvas.height !== height) {
-    vizCanvas.width = width;
-    vizCanvas.height = height;
+  const size = vizCanvas.clientWidth;
+  if (vizCanvas.width !== size || vizCanvas.height !== size) {
+    vizCanvas.width = size;
+    vizCanvas.height = size;
   }
 
-  vizCtx.clearRect(0, 0, width, height);
+  vizCtx.clearRect(0, 0, size, size);
+  const cx = size / 2;
+  const cy = size / 2;
+  const baseRadius = size * 0.31;
 
   if (!analyser || !dataArray || audio.paused) {
     bassEnergy *= 0.92;
@@ -349,83 +360,76 @@ function drawVisualizer() {
 
   analyser.getByteFrequencyData(dataArray);
 
-  // Calcular energía de graves para sincronizar partículas 3D
   let bassSum = 0;
   for (let i = 0; i < 8; i++) bassSum += dataArray[i];
   bassEnergy = bassSum / (8 * 255);
 
-  const barCount = 48;
-  const step = Math.max(1, Math.floor(dataArray.length / barCount));
-  const barWidth = width / barCount;
+  const rays = 64;
+  for (let i = 0; i < rays; i++) {
+    const val = dataArray[i % dataArray.length] / 255;
+    const angle = (i / rays) * Math.PI * 2 - Math.PI / 2;
+    const len = 6 + val * (size * 0.14);
 
-  for (let i = 0; i < barCount; i++) {
-    const val = dataArray[i * step] / 255;
-    const barHeight = Math.max(3, val * height * 0.85);
-    const x = i * barWidth;
-    const y = height - barHeight;
+    const x1 = cx + Math.cos(angle) * baseRadius;
+    const y1 = cy + Math.sin(angle) * baseRadius;
+    const x2 = cx + Math.cos(angle) * (baseRadius + len);
+    const y2 = cy + Math.sin(angle) * (baseRadius + len);
 
-    vizCtx.fillStyle = i % 2 === 0 ? "rgba(0, 240, 255, 0.78)" : "rgba(255, 46, 99, 0.72)";
-    vizCtx.fillRect(x + 2, y, Math.max(2, barWidth - 4), barHeight);
+    vizCtx.strokeStyle = i % 2 === 0 ? "rgba(0, 240, 255, 0.8)" : "rgba(255, 46, 99, 0.72)";
+    vizCtx.lineWidth = 2.5;
+    vizCtx.beginPath();
+    vizCtx.moveTo(x1, y1);
+    vizCtx.lineTo(x2, y2);
+    vizCtx.stroke();
   }
 }
-drawVisualizer();
+drawRadialVisualizer();
 
 // ==========================================
-// 4. Carrusel de escenas visuales (Videoclip)
+// 4. Lightbox contemplativo para la galería
 // ==========================================
-const slides = Array.from(document.querySelectorAll(".av-slide"));
-const thumbs = Array.from(document.querySelectorAll(".thumb"));
-const slideCounter = document.getElementById("slideCounter");
-const prevSlideBtn = document.getElementById("prevSlideBtn");
-const nextSlideBtn = document.getElementById("nextSlideBtn");
+const frames = Array.from(document.querySelectorAll(".art-frame"));
+const lightbox = document.getElementById("lightbox");
+const lbImg = document.getElementById("lbImg");
+const lbCaption = document.getElementById("lbCaption");
+const lbClose = document.getElementById("lbClose");
+const lbPrev = document.getElementById("lbPrev");
+const lbNext = document.getElementById("lbNext");
 
-let currentSlide = 0;
-let autoSlideTimer = null;
+let lbIndex = 0;
 
-function goToSlide(index) {
-  if (!slides.length) return;
-  currentSlide = (index + slides.length) % slides.length;
-  slides.forEach((s, idx) => s.classList.toggle("active", idx === currentSlide));
-  thumbs.forEach((t, idx) => t.classList.toggle("active", idx === currentSlide));
-  if (slideCounter) {
-    slideCounter.textContent = `${String(currentSlide + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
-  }
+function openLightbox(index) {
+  if (!frames.length || !lightbox || !lbImg) return;
+  lbIndex = (index + frames.length) % frames.length;
+  const frame = frames[lbIndex];
+  lbImg.src = frame.dataset.src || "";
+  lbImg.alt = frame.dataset.caption || "";
+  if (lbCaption) lbCaption.textContent = frame.dataset.caption || "";
+  lightbox.classList.add("open");
+  lightbox.setAttribute("aria-hidden", "false");
 }
 
-function resetAutoSlide() {
-  clearInterval(autoSlideTimer);
-  autoSlideTimer = setInterval(() => {
-    if (!audio?.paused) {
-      goToSlide(currentSlide + 1);
-    }
-  }, 6000);
+function closeLightbox() {
+  if (!lightbox) return;
+  lightbox.classList.remove("open");
+  lightbox.setAttribute("aria-hidden", "true");
 }
 
-prevSlideBtn?.addEventListener("click", () => {
-  goToSlide(currentSlide - 1);
-  resetAutoSlide();
+frames.forEach((frame, idx) => {
+  frame.addEventListener("click", () => openLightbox(idx));
 });
 
-nextSlideBtn?.addEventListener("click", () => {
-  goToSlide(currentSlide + 1);
-  resetAutoSlide();
+lbClose?.addEventListener("click", closeLightbox);
+lbPrev?.addEventListener("click", () => openLightbox(lbIndex - 1));
+lbNext?.addEventListener("click", () => openLightbox(lbIndex + 1));
+
+lightbox?.addEventListener("click", (e) => {
+  if (e.target === lightbox) closeLightbox();
 });
 
-thumbs.forEach((thumb) => {
-  thumb.addEventListener("click", () => {
-    const idx = Number(thumb.dataset.index || 0);
-    goToSlide(idx);
-    resetAutoSlide();
-  });
+window.addEventListener("keydown", (e) => {
+  if (!lightbox?.classList.contains("open")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") openLightbox(lbIndex - 1);
+  if (e.key === "ArrowRight") openLightbox(lbIndex + 1);
 });
-
-fullscreenBtn?.addEventListener("click", () => {
-  if (!avDeck) return;
-  if (!document.fullscreenElement) {
-    avDeck.requestFullscreen?.();
-  } else {
-    document.exitFullscreen?.();
-  }
-});
-
-resetAutoSlide();

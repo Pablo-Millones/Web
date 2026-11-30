@@ -3,136 +3,158 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pablo Millones — Abstracto · Seems Irreal</title>
+  <title>Pablo Millones — Seems Irreal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/three@0.157.0/build/three.min.js"></script>
 </head>
 <body>
-  <!-- Fondo 3D reactivo al audio -->
+  <!-- Vacío 3D reactivo al audio -->
   <canvas id="bg-stage" aria-hidden="true"></canvas>
 
-  <header class="hero-stage">
-    <div class="hero-inner">
+  <!-- Portal de entrada -->
+  <header class="portal-hero" id="inicio">
+    <div class="portal-content">
       <div class="hud-badge">
         <span class="rec-dot"></span>
-        <span>PABLO MILLONES // SIGNAL_ONLINE</span>
+        <span>PABLO MILLONES // SEEMS - IRREAL</span>
       </div>
+
       <h1 class="hero-title vfx-text" data-text="PABLO MILLONES">PABLO MILLONES</h1>
       <p class="hero-subtitle">ABSTRACTO · SEEMS IRREAL</p>
+
       <p class="hero-quote">
         "...Más allá de lo visible, donde el tiempo se curva y la realidad se disuelve..."
       </p>
-      <a href="#seems-irreal" class="hero-cta">
-        <span>▶</span>
-        <span>INICIAR EXPERIENCIA</span>
-      </a>
-    </div>
 
-    <div class="hero-strip" aria-label="Galería abstracta">
-      <img class="vfx-img" src="assets/img/abstracto hero/1.png" alt="Arte abstracto 1" loading="lazy">
-      <img class="vfx-img" src="assets/img/abstracto hero/2.png" alt="Arte abstracto 2" loading="lazy">
-      <img class="vfx-img" src="assets/img/abstracto hero/3.png" alt="Arte abstracto 3" loading="lazy">
-      <img class="vfx-img" src="assets/img/abstracto hero/4.png" alt="Arte abstracto 4" loading="lazy">
-      <img class="vfx-img" src="assets/img/abstracto hero/5.png" alt="Arte abstracto 5" loading="lazy">
-      <img class="vfx-img" src="assets/img/abstracto hero/6.png" alt="Arte abstracto 6" loading="lazy">
-      <img class="vfx-img" src="assets/img/abstracto hero/7.png" alt="Arte abstracto 7" loading="lazy">
-      <img class="vfx-img" src="assets/img/abstracto hero/8.png" alt="Arte abstracto 8" loading="lazy">
-      <img class="vfx-img" src="assets/img/abstracto hero/9.png" alt="Arte abstracto 9" loading="lazy">
+      <button type="button" id="enterPortalBtn" class="portal-cta">
+        <span class="cta-pulse"></span>
+        <span>ENTRAR A LA IRREALIDAD</span>
+      </button>
     </div>
   </header>
 
   <main>
-    <section id="seems-irreal" class="experience-section">
-      <div class="section-header">
-        <span class="hud-label">CH-01 // AUDIO-VISUAL DECK</span>
-        <h2>SEEMS - IRREAL</h2>
-      </div>
-
-      <!-- Escenario inmersivo tipo monitor CRT / Videoclip interactivo -->
-      <div class="av-deck" id="avDeck">
-        <div class="av-stage">
-          <div class="av-slides" id="avSlides">
-            <img class="av-slide active no-vfx" src="assets/img/seems irreal.png" alt="Portada Seems - Irreal">
-            <img class="av-slide no-vfx" src="assets/img/seems irreal concept art/1.png" alt="Arte conceptual 1">
-            <img class="av-slide no-vfx" src="assets/img/seems irreal concept art/2.png" alt="Arte conceptual 2">
-            <img class="av-slide no-vfx" src="assets/img/seems irreal concept art/3.png" alt="Arte conceptual 3">
-            <img class="av-slide no-vfx" src="assets/img/seems irreal concept art/4.png" alt="Arte conceptual 4">
-          </div>
-
-          <div class="av-vignette" aria-hidden="true"></div>
-
-          <!-- HUD superior del visor -->
-          <div class="av-hud-top">
-            <span class="av-rec" id="avStatus">
-              <span class="rec-dot"></span>
-              STANDBY
-            </span>
-            <div class="av-hud-actions">
-              <button type="button" class="hud-btn" id="prevSlideBtn" aria-label="Escena anterior">◀</button>
-              <span class="slide-counter" id="slideCounter">01 / 05</span>
-              <button type="button" class="hud-btn" id="nextSlideBtn" aria-label="Siguiente escena">▶</button>
-              <button type="button" class="hud-btn" id="fullscreenBtn" aria-label="Pantalla completa">⛶</button>
+    <!-- Núcleo sonoro: La canción rodeada por su universo visual -->
+    <section id="la-cancion" class="totem-section">
+      <div class="totem-layout">
+        <!-- Totem central con visualizador radial -->
+        <div class="totem-player">
+          <div class="totem-ring-wrap">
+            <canvas id="audioVisualizer" class="totem-visualizer" aria-hidden="true"></canvas>
+            <div class="totem-cover">
+              <img class="no-vfx" src="assets/img/seems irreal.png" alt="Portada Seems - Irreal">
+              <button type="button" id="centerPlayBtn" class="totem-play-overlay" aria-label="Reproducir o pausar Seems - Irreal">
+                ▶
+              </button>
             </div>
           </div>
 
-          <!-- Visualizador de frecuencias en tiempo real -->
-          <canvas id="audioVisualizer" class="av-visualizer" aria-hidden="true"></canvas>
-
-          <!-- Botón central de Play cuando está en pausa -->
-          <button type="button" id="centerPlayBtn" class="av-center-play" aria-label="Reproducir Seems - Irreal">
-            ▶
-          </button>
-        </div>
-
-        <!-- Barra de transporte retro-futurista -->
-        <div class="av-controls">
-          <button type="button" id="playBtn" class="ctrl-btn" aria-label="Reproducir o pausar">▶</button>
-
-          <div class="track-meta">
-            <span class="track-name">Seems - Irreal</span>
-            <span class="track-time" id="timeDisplay">00:00 / 00:00</span>
-          </div>
-
-          <div class="progress-wrap">
+          <div class="totem-controls">
+            <button type="button" id="playBtn" class="ctrl-btn" aria-label="Reproducir o pausar">▶</button>
+            <div class="track-meta">
+              <span class="track-name">SEEMS - IRREAL</span>
+              <span class="track-time" id="timeDisplay">00:00 / 00:00</span>
+            </div>
             <input type="range" id="progress" min="0" max="100" step="0.1" value="0" aria-label="Progreso de reproducción">
+            <button type="button" id="muteBtn" class="ctrl-btn" aria-label="Silenciar o activar audio">🔊</button>
           </div>
-
-          <button type="button" id="muteBtn" class="ctrl-btn ctrl-mute" aria-label="Silenciar o activar audio">🔊</button>
         </div>
 
-        <!-- Miniaturas interactivas de escenas -->
-        <div class="av-thumbs" id="avThumbs" aria-label="Selector de escenas">
-          <button type="button" class="thumb active" data-index="0">
-            <img class="no-vfx" src="assets/img/seems irreal.png" alt="Portada">
-          </button>
-          <button type="button" class="thumb" data-index="1">
-            <img class="no-vfx" src="assets/img/seems irreal concept art/1.png" alt="Escena 1">
-          </button>
-          <button type="button" class="thumb" data-index="2">
-            <img class="no-vfx" src="assets/img/seems irreal concept art/2.png" alt="Escena 2">
-          </button>
-          <button type="button" class="thumb" data-index="3">
-            <img class="no-vfx" src="assets/img/seems irreal concept art/3.png" alt="Escena 3">
-          </button>
-          <button type="button" class="thumb" data-index="4">
-            <img class="no-vfx" src="assets/img/seems irreal concept art/4.png" alt="Escena 4">
-          </button>
+        <!-- Manifiesto poético de la obra -->
+        <div class="totem-narrative">
+          <span class="hud-label">01 // LA OBRA SONORA</span>
+          <h2>"Seems - Irreal"</h2>
+          <blockquote class="track-story">
+            "Un viaje hacia la impermanencia de la vida, donde todo parece desvanecerse entre la realidad y el sueño.
+            Un grito de desesperación buscando algún camino, mientras la conciencia flota entre sombras y destellos de luz.
+            Un instante suspendido, donde la fragilidad del ser se enfrenta al vacío, y cada emoción se siente intensa,
+            cruda e inevitable. La pérdida y la esperanza se entrelazan, revelando la belleza efímera de existir."
+          </blockquote>
         </div>
       </div>
 
       <audio id="audio" src="assets/music/Seems - Irreal.mp3" preload="metadata"></audio>
+    </section>
 
-      <blockquote class="track-story">
-        "Un viaje hacia la impermanencia de la vida, donde todo parece desvanecerse entre la realidad y el sueño.
-        Un grito de desesperación buscando algún camino, mientras la conciencia flota entre sombras y destellos de luz.
-        Un instante suspendido, donde la fragilidad del ser se enfrenta al vacío, y cada emoción se siente intensa,
-        cruda e inevitable. La pérdida y la esperanza se entrelazan, revelando la belleza efímera de existir."
-      </blockquote>
+    <!-- Galería de Arte Conceptual alrededor de la canción -->
+    <section id="galeria-irreal" class="gallery-section">
+      <div class="section-header">
+        <span class="hud-label">02 // GALERÍA DE ARTE CONCEPTUAL</span>
+        <h2>FRAGMENTOS DE LA IRREALIDAD</h2>
+        <p class="section-desc">
+          Obras visuales creadas alrededor de <em>Seems - Irreal</em>. Haz clic en cualquier pieza para contemplarla en pantalla completa mientras escuchas.
+        </p>
+      </div>
+
+      <!-- Sala I: Arte Conceptual Seems Irreal -->
+      <div class="exhibition-grid concept-grid">
+        <figure class="art-frame" data-src="assets/img/seems irreal concept art/1.png" data-caption="Fragmento Conceptual I — Umbral">
+          <img class="vfx-img" src="assets/img/seems irreal concept art/1.png" alt="Arte conceptual 1" loading="lazy">
+          <figcaption>I · UMBRAL</figcaption>
+        </figure>
+        <figure class="art-frame" data-src="assets/img/seems irreal concept art/2.png" data-caption="Fragmento Conceptual II — Deriva">
+          <img class="vfx-img" src="assets/img/seems irreal concept art/2.png" alt="Arte conceptual 2" loading="lazy">
+          <figcaption>II · DERIVA</figcaption>
+        </figure>
+        <figure class="art-frame" data-src="assets/img/seems irreal concept art/3.png" data-caption="Fragmento Conceptual III — Eco">
+          <img class="vfx-img" src="assets/img/seems irreal concept art/3.png" alt="Arte conceptual 3" loading="lazy">
+          <figcaption>III · ECO</figcaption>
+        </figure>
+        <figure class="art-frame" data-src="assets/img/seems irreal concept art/4.png" data-caption="Fragmento Conceptual IV — Disolución">
+          <img class="vfx-img" src="assets/img/seems irreal concept art/4.png" alt="Arte conceptual 4" loading="lazy">
+          <figcaption>IV · DISOLUCIÓN</figcaption>
+        </figure>
+      </div>
+
+      <!-- Sala II: Serie Abstracto -->
+      <div class="sub-header">
+        <span class="hud-label">03 // SERIE ABSTRACTO</span>
+      </div>
+      <div class="exhibition-grid abstract-grid">
+        <figure class="art-frame" data-src="assets/img/abstracto hero/1.png" data-caption="Abstracto 01">
+          <img class="vfx-img" src="assets/img/abstracto hero/1.png" alt="Arte abstracto 1" loading="lazy">
+        </figure>
+        <figure class="art-frame" data-src="assets/img/abstracto hero/2.png" data-caption="Abstracto 02">
+          <img class="vfx-img" src="assets/img/abstracto hero/2.png" alt="Arte abstracto 2" loading="lazy">
+        </figure>
+        <figure class="art-frame" data-src="assets/img/abstracto hero/3.png" data-caption="Abstracto 03">
+          <img class="vfx-img" src="assets/img/abstracto hero/3.png" alt="Arte abstracto 3" loading="lazy">
+        </figure>
+        <figure class="art-frame" data-src="assets/img/abstracto hero/4.png" data-caption="Abstracto 04">
+          <img class="vfx-img" src="assets/img/abstracto hero/4.png" alt="Arte abstracto 4" loading="lazy">
+        </figure>
+        <figure class="art-frame" data-src="assets/img/abstracto hero/5.png" data-caption="Abstracto 05">
+          <img class="vfx-img" src="assets/img/abstracto hero/5.png" alt="Arte abstracto 5" loading="lazy">
+        </figure>
+        <figure class="art-frame" data-src="assets/img/abstracto hero/6.png" data-caption="Abstracto 06">
+          <img class="vfx-img" src="assets/img/abstracto hero/6.png" alt="Arte abstracto 6" loading="lazy">
+        </figure>
+        <figure class="art-frame" data-src="assets/img/abstracto hero/7.png" data-caption="Abstracto 07">
+          <img class="vfx-img" src="assets/img/abstracto hero/7.png" alt="Arte abstracto 7" loading="lazy">
+        </figure>
+        <figure class="art-frame" data-src="assets/img/abstracto hero/8.png" data-caption="Abstracto 08">
+          <img class="vfx-img" src="assets/img/abstracto hero/8.png" alt="Arte abstracto 8" loading="lazy">
+        </figure>
+        <figure class="art-frame" data-src="assets/img/abstracto hero/9.png" data-caption="Abstracto 09">
+          <img class="vfx-img" src="assets/img/abstracto hero/9.png" alt="Arte abstracto 9" loading="lazy">
+        </figure>
+      </div>
     </section>
   </main>
+
+  <!-- Lightbox contemplativo para cada obra -->
+  <div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <button type="button" id="lbClose" class="lb-btn lb-close" aria-label="Cerrar">✕</button>
+    <button type="button" id="lbPrev" class="lb-btn lb-prev" aria-label="Obra anterior">◀</button>
+    <div class="lb-stage">
+      <img id="lbImg" class="no-vfx" src="" alt="">
+      <p id="lbCaption" class="lb-caption"></p>
+    </div>
+    <button type="button" id="lbNext" class="lb-btn lb-next" aria-label="Siguiente obra">▶</button>
+  </div>
 
   <footer class="footer">
     <div class="footer-content">
